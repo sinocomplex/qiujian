@@ -21,8 +21,8 @@ body.dark{--bg:#111b23;--card:#1c2934;--ink:#f1f7fc;--sub:#b0c1ce;--soft:#273948
 <div class=foot><button class=primary onclick="deal()">↻　重新机选</button><button class=finish onclick="finish()">就这组了</button></div>
 <div class=flex style="margin-top:12px"><small id=coverage></small><button class="mini end" onclick="record()">记入账本</button></div></div>
 <p id=status role=status></p></section>
-<details><summary>选号与隐私说明</summary><p>经典模式依次生成自由注、特色注、差异注。随缘模式保留首注随机，另两注随机搭配策略。终端模式各注独立随机，仅排除完整重复组合。指定策略、定号和锁定优先。金色标记表示保留，固定号请在选号区修改。手动换球后对应区显示自定义。</p><p>浏览器在本地枚举两区组合，用 Web Crypto 拒绝采样抽取。形态偏好不提高单注中奖率。切换彩种、模式或刷新都会清空号码。仅保存设置与本月账目，复制的内容由系统剪贴板管理。</p></details>
-<footer>球间　/　2.0　 ·　仅限成年人娱乐　 ·　记账不购票</footer></div>
+<details><summary>选号与隐私说明</summary><p>经典模式依次生成自由注、特色注、差异注、探索注、随缘注。随缘模式保留首注随机，其余注随机搭配策略。终端模式各注独立随机，仅排除完整重复组合。指定策略、定号和锁定优先。金色标记表示保留，固定号请在选号区修改。手动换球后对应区显示自定义。</p><p>浏览器在本地枚举两区组合，用 Web Crypto 拒绝采样抽取。形态偏好不提高单注中奖率。切换彩种、模式或刷新都会清空号码。仅保存设置与本月账目，复制的内容由系统剪贴板管理。</p></details>
+<footer>球间　/　2.1　 ·　仅限成年人娱乐　 ·　记账不购票</footer></div>
 <section id=final hidden><h1 id=title></h1><div id=show></div><h2 id=total></h2><div class=foot><button onclick="back()">返回编辑</button><button class=primary onclick="copy()">复制号码</button></div></section>
 <dialog id=dlg></dialog><div id=notice role=status></div><script>
 
@@ -63,11 +63,11 @@ let k=d?(c?2:5):(c?1:6),a=db[c],n=c?(d?10:5):16,flags=new Uint8Array(36),other=b
 for(let z=1;z<36;z++){if(sets[c][z]===2||z===replace||sets[c][z]===1&&!t.fixed.includes(z))flags[z]=1;else if(sets[c][z]===3)flags[z]=4}
 for(let v of t.fixed)flags[v]|=2;
 for(let x of sibs)for(let v of x.keep?x.v:x.fixed)flags[v]|=8;
-let policy=manual[c],auto=policy<0,classic=style===0,free=style===2,rank=new Uint8Array(65536),choices=auto?(i===0||free?[0]:shuffled(n).filter(s=>!sibs.some(x=>x.keep&&x.s===s))):[policy];
+let policy=manual[c],auto=policy<0,classic=style===0,free=style===2,rank=new Uint8Array(65536),choices=auto?(i===0||free||classic&&i===4?[0]:shuffled(n).filter(s=>!sibs.some(x=>x.keep&&x.s===s))):[policy];
 if(replace)choices=[0];
 for(let j=choices.length-1;j>=0;j--)for(let m=1<<choices[j];m<65536;m=(m+1)|(1<<choices[j]))rank[m]=choices.length-j;
 let best=-1e8,len=0,label=-1,prev=old[i]?.[c]?.v,avoid=other.filter(x=>x[c].keep&&x[1-c].keep&&base[i][1-c].keep&&String(x[1-c].v)===String(base[i][1-c].v)).map(x=>x[c].v);
-let dispersing=!free&&(c?spread:classic&&i===2),shape=!c&&classic&&i===2;
+let dispersing=!free&&(c?spread&&!(classic&&i===4):classic&&i===2),shape=!c&&classic&&i===2;
 outer:for(let p=0;p<a.length;p+=k+1){
 let hit=0,pr=0,rep=0;
 for(let j=0;j<k;j++){let f=flags[a[p+j]];if(f&1)continue outer;hit+=(f>>1)&1;pr+=(f>>2)&1;rep+=(f>>3)&1}
@@ -85,8 +85,8 @@ postMessage({id,base})}catch(err){postMessage({id:e.data.id,error:err.message})}
 }
 
 
-const $=s=>document.getElementById(s),pad=n=>String(n).padStart(2,'0'),seq=n=>Array.from({length:n},(_,i)=>i+1),uniq=a=>[...new Set(a)],labels=['双色球','大乐透'],opts=['经典','随缘','终端'],autoNames=['自由注','特色注','差异注'],sn=['自然随机 奇偶对半 大小均衡 三区平分 三区错落 双连号 连号搭档 尾数各异 同尾呼应 和值居中 大跨度 中等跨度 012路均衡 高离散度 无连号 首尾呼应','自然随机 奇数 偶数 小号 大号'].map(s=>s.split(' '));
-let pref={d:1,n:3,style:0,spread:true,tag:true,anim:true,theme:0},cap=50,log=[],timer;
+const $=s=>document.getElementById(s),pad=n=>String(n).padStart(2,'0'),seq=n=>Array.from({length:n},(_,i)=>i+1),uniq=a=>[...new Set(a)],labels=['双色球','大乐透'],opts=['经典','随缘','终端'],autoNames=['自由注','特色注','差异注','探索注','随缘注'],sn=['自然随机 奇偶对半 大小均衡 三区平分 三区错落 双连号 连号搭档 尾数各异 同尾呼应 和值居中 大跨度 中等跨度 012路均衡 高离散度 无连号 首尾呼应','自然随机 奇数 偶数 小号 大号'].map(s=>s.split(' '));
+let pref={range:0,low:2,high:4,max:5,d:1,n:3,style:0,spread:true,tag:true,anim:true,theme:0},cap=50,log=[],timer;
 const key='qiu13-budget',month=()=>new Date().getFullYear()+'-'+pad(new Date().getMonth()+1),entries=()=>log.filter(x=>x.m===month()),spent=()=>entries().reduce((s,x)=>s+x.cost,0);
 try{let v=JSON.parse(localStorage.getItem(key));if(v){cap=v.cap;log=v.log;Object.assign(pref,v.pref)}}catch{}
 let d=pref.d,mode=0,brush=1,sets,rows=[],swap=false,id=0,busy=false,w,manual=[-1,-1],rot=[0,0],bad=false;
@@ -96,10 +96,20 @@ function save(){try{localStorage.setItem(key,JSON.stringify({log:entries(),cap,p
 function money(){$('money').textContent='本月 '+spent()+' / '+cap+' 元'}
 function theme(){document.body.classList.toggle('dark',pref.theme===2||!pref.theme&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('motion',pref.anim)}
 matchMedia('(prefers-color-scheme: dark)').onchange=theme;
-function change(v){d=v;pref.d=d;document.body.classList.toggle('d',!!d);[...$('games').children].forEach((el,i)=>el.className=i===d?'active':'');save();switchMode(mode)}
-function switchMode(v){mode=v;[...$('tabs').children].forEach((el,i)=>el.className=i===mode?'on':'');$('panel').hidden=!mode;$('insp').hidden=mode!==1;$('free').hidden=mode!==2;$('choices').hidden=mode!==2;$('pt').textContent=mode===1?'灵感号码':'选号台';$('subtitle').textContent=opts[pref.style]+'模式 · '+pref.n+' 注　切换彩种或模式即清空当前组合。';resetPanel()}
+let round=3;
+const counts=seq(5).map(n=>n+' 注'),ranges=['固定注数','轻量随缘 · 1～3 注','完全随缘 · 1～5 注','自定义范围'];
+function chooseCount(){
+if(!pref.range)return pref.n;
+let low=pref.range===3?pref.low:1,top=Math.min(pref.range===3?pref.high:pref.range===1?3:5,pref.max,Math.floor((cap-spent())/2));
+if(top<low)return 0;
+let n=top-low+1,a=new Uint32Array(1),cut=4294967296-4294967296%n;
+do{crypto.getRandomValues(a)}while(a[0]>=cut);return low+a[0]%n}
+function subtitle(){let n=mode?$('num').selectedIndex+1:round;
+$('subtitle').textContent=opts[pref.style]+'模式 · '+(!mode&&pref.range?'本轮随缘 ':'')+n+' 注 · '+2*n+' 元　切换彩种或模式会清空号码。'}
+function change(v){round=chooseCount();d=v;pref.d=d;document.body.classList.toggle('d',!!d);[...$('games').children].forEach((el,i)=>el.className=i===d?'active':'');save();switchMode(mode)}
+function switchMode(v){mode=v;if(!v&&pref.range&&round*2>cap-spent())round=0;[...$('tabs').children].forEach((el,i)=>el.className=i===mode?'on':'');$('panel').hidden=!mode;$('insp').hidden=mode!==1;$('free').hidden=mode!==2;$('choices').hidden=!mode;$('pt').textContent=mode===1?'灵感号码':'选号台';resetPanel()}
 function clearResult(){id++;busy=false;swap=false;rows=[];$('status').textContent='';paint()}
-function resetPanel(){sets=[{},{}];manual=[-1,-1];rot=[0,0];brush=1;bad=false;$('seed').value=$('err').textContent='';clearResult();grid();if(!mode)start()}
+function resetPanel(){sets=[{},{}];manual=[-1,-1];rot=[0,0];brush=1;bad=false;$('seed').value=$('err').textContent='';clearResult();grid();subtitle();if(!mode){if(round)start();else $("status").textContent="剩余预算不足以满足随机注数下限，本轮暂停机选。"}}
 function readSeed(){
 clearResult();try{let parts=$('seed').value.trim().split(/[+＋]/);if(parts.length>2)throw Error('只需一个 + 分隔两区');
 let next=[0,1].map(c=>{let a=(parts[c]||'').trim().split(/[\s,，、]+/).filter(Boolean).flatMap(s=>{if(!/^\d+$/.test(s)||s.length>2&&s.length%2)throw Error('连续数字请按两位一组输入');return s.match(/\d{1,2}/g)}).map(Number);
@@ -109,11 +119,11 @@ function mark(c,n){let count=$('num').selectedIndex;let v=sets[c][n]===brush?0:b
 function grid(){
 $('brushes').innerHTML=['固定','排除','偏好'].map((s,i)=>'<button class="'+(i+1===brush?'on':'')+'" onclick="brush='+(i+1)+';grid()">'+s+'</button>').join('');
 $('grid').innerHTML=[0,1].map(c=>'<div class=flex><b>'+zone(c)+'</b><small>已定 '+fixed(c).length+' / '+size(c)+'</small>'+(mode===2&&fixed(c).length>1?'<select style="width:auto" onchange="rot['+c+']=this.selectedIndex;clearResult()">'+opt(['全部保留',...seq(fixed(c).length-1).map(n=>'轮换取 '+n+' 个')],rot[c])+'</select>':'')+'</div><div class="grid '+(c?'rear':'front')+'">'+seq(limit(c)).map(n=>'<button aria-label="'+zone(c)+n+(['普通','固定','排除','偏好'][sets[c][n]||0])+'" class="ball '+(c?'blue ':'')+(['','fixed','exclude','prefer'][sets[c][n]||0])+'" onclick="mark('+c+','+n+')">'+pad(n)+'</button>').join('')+'</div>').join('');
-$('choices').innerHTML=[0,1].map(c=>'<label>'+zone(c)+'策略<select onchange="manual['+c+']=this.selectedIndex-1;clearResult()">'+opt(['自动分配',...lib(c)],manual[c]+1)+'</select></label>').join('')+'<label>注数<select id=num onchange="clearResult()">'+opt(['1 注','2 注','3 注'],pref.n-1)+'</select></label>'}
+$('choices').innerHTML=(mode===2?[0,1]:[]).map(c=>'<label>'+zone(c)+'策略<select onchange="manual['+c+']=this.selectedIndex-1;clearResult()">'+opt(['自动分配',...lib(c)],manual[c]+1)+'</select></label>').join('')+'<label>注数<select id=num onchange="clearResult();subtitle()">'+opt(counts.slice(0,pref.max),pref.n-1)+'</select></label>'}
 function start(){if(bad)return say('请先修正输入');if(mode===1&&!fixed(0).length&&!fixed(1).length)return say('任选一个区，输入或点选喜欢的号码');deal(-1,-1,true)}
 function deal(index=-1,section=-1,fresh=false,replace=0){
 if(busy)return;if(!w)return say('请在支持 Web Worker 和 Web Crypto 的浏览器中打开');
-let old=fresh?[]:rows,N=mode===2?$('num').selectedIndex+1:pref.n;
+let old=fresh?[]:rows,N=mode?$('num').selectedIndex+1:round;if(!N)return;if(!mode&&pref.range&&N*2>cap-spent())return say('本月剩余预算不足，暂停随机机选');
 let base=Array.from({length:N},(_,i)=>[0,1].map(c=>{
 let t=old[i]?.[c],pool=fixed(c),pins=rot[c]?seq(rot[c]).map(j=>pool[(i*rot[c]+j-1)%pool.length]):pool,lock=t?.lock||[],all=t?.all||false;
 let f=replace&&index===i&&section===c?t.v.filter(n=>n!==replace):uniq([...pins,...lock]);
@@ -131,7 +141,7 @@ function freeze(i,c){if(busy)return;let r=rows[i],v=c===2?!r.every(t=>t.all):!r[
 function unlock(){if(busy)return;rows.flat().forEach(t=>{t.lock=[];t.all=false});swap=false;paint();say('临时锁定已解除，选号区定号保留')}
 function balls(r,i,done=false){return '<div class=balls>'+r.map((t,c)=>t.v.map((n,j)=>'<button '+(done?'disabled':'onclick="press('+[i,c,n]+')"')+' class="ball '+(c?'blue ':'')+(c&&!j?'sep ':'')+(!done&&(t.all||t.pins.includes(n)||t.lock.includes(n))?'pin':'')+'">'+pad(n)+'</button>').join('')).join('')+'</div>'}
 function paint(){
-let n=rows.length;$('controls').hidden=!n;$('headline').textContent=n?'当前 '+n+' 注':'等待选号';hint();
+let n=rows.length;$('controls').hidden=!n;$('headline').textContent=n?(!mode&&pref.range?'本轮随缘 · ':'当前 ')+n+' 注':'等待选号';hint();
 $('cards').innerHTML=rows.map((r,i)=>'<article><div class=flex><b>'+(!pref.style&&manual.every(n=>n<0)?autoNames[i]:'第 '+(i+1)+' 注')+'</b>'+(pref.tag?'<div class=end>'+r.map((t,c)=>'<em>'+zone(c)+' · '+(lib(c)[t.s]||'自定义')+'</em>').join(' ')+'</div>':'')+'</div>'+balls(r,i)+'<div class=actions>'+[zone(0),zone(1),'整注'].map((s,c)=>'<button onclick="freeze('+[i,c]+')">'+((c===2?r.every(t=>t.all):r[c].all)?'解锁':'锁')+s+'</button>').join('')+'<button onclick="deal('+i+')">换一注</button></div></article>').join('');
 $('price').textContent='单倍 · '+n*2+' 元';$('coverage').textContent=[0,1].map(c=>zone(c)+'覆盖 '+uniq(rows.flatMap(r=>r[c].v)).length+'/'+limit(c)).join('　');$('front').textContent='只换'+zone(0);$('rear').textContent='只换'+zone(1)}
 
@@ -141,14 +151,24 @@ function back(){$('final').hidden=true;$('show').replaceChildren();$('app').hidd
 function modal(s){$('dlg').innerHTML=s+'<button class=wide onclick="$(\'dlg\').close()">关闭</button>';if(!$('dlg').open)$('dlg').showModal()}
 $('dlg').onclose=()=>$('dlg').replaceChildren();
 async function copy(){if(busy||!rows.length)return say('请先选号');let text=rows.map(r=>r.map(t=>t.v.map(pad).join(' ')).join(' + ')).join('\n');try{await navigator.clipboard.writeText(text);say('已复制当前号码')}catch{modal('<textarea readonly rows=4>'+text+'</textarea>');$('dlg').querySelector('textarea').select()}}
-function settings(){modal('<h2>偏好设置</h2><p>保存后重新选号。两个彩种共用偏好，打开时回到上次使用的彩种。</p>'+[['n','默认注数',['1 注','2 注','3 注']],['style','机选模式',opts],['theme','外观',['跟随系统','浅色','深色']]].map(([k,s,a])=>'<label>'+s+'<select id="p'+k+'">'+opt(a,pref[k]-(k==='n'?1:0))+'</select></label>').join('')+[['spread','蓝球 / 后区优先分散（终端模式除外）'],['tag','显示策略标签'],['anim','轻柔动画']].map(([k,s])=>'<label><input type=checkbox id="p'+k+'" '+(pref[k]?'checked':'')+'> '+s+'</label>').join('')+'<button class="primary wide" onclick="applyPref()">保存并重新选号</button>')}
-function applyPref(){for(let k of ['style','theme','n'])pref[k]=$('p'+k).selectedIndex+(k==='n'?1:0);for(let k of ['spread','tag','anim'])pref[k]=$('p'+k).checked;$('dlg').close();theme();save();switchMode(mode)}
+function syncRange(){
+let r=$('prange').selectedIndex;
+$('customCount').hidden=r!==3;$('pn').parentElement.firstChild.nodeValue=r?'灵感与自由选号默认注数':'默认注数';
+$('note').textContent=r?'仅一键机选随机。打开、刷新或切换彩种时抽取，换号不改变注数。随机范围受单次上限和当月余额限制。':'三种入口共用默认注数，灵感和自由选号可单独调整。'}
+function settings(){modal('<h2>偏好设置</h2><p>保存后重新选号。两个彩种共用偏好，打开时回到上次使用的彩种。</p>'+[['range','一键机选注数',ranges],['n','默认注数',counts],['max','单次金额上限',seq(5).map(n=>2*n+' 元')],['style','机选模式',opts],['theme','外观',['跟随系统','浅色','深色']]].map(([k,s,a])=>'<label>'+s+'<select id="p'+k+'">'+opt(a,pref[k]-(['n','max'].includes(k)?1:0))+'</select></label>').join('')+'<div class=flex id=customCount><label>最少<select id=plow>'+opt(counts,pref.low-1)+'</select></label><label>最多<select id=phigh>'+opt(counts,pref.high-1)+'</select></label></div><p id=note></p>'+[['spread','蓝球 / 后区优先分散（终端模式除外）'],['tag','显示策略标签'],['anim','轻柔动画']].map(([k,s])=>'<label><input type=checkbox id="p'+k+'" '+(pref[k]?'checked':'')+'> '+s+'</label>').join('')+'<button class="primary wide" onclick="applyPref()">保存并重新选号</button>');$('prange').onchange=syncRange;syncRange()}
+function applyPref(){
+let p={...pref};for(let k of ['style','theme','n','range','low','high','max'])p[k]=$('p'+k).selectedIndex+(['n','low','high','max'].includes(k)?1:0);
+if(p.range===3&&p.low>p.high)return alert('最少注数不能大于最多注数');
+if(p.range===3&&p.low>p.max)return alert('随机下限超出单次金额上限');
+if(p.n>p.max)p.n=p.max;
+for(let k of ['spread','tag','anim'])p[k]=$('p'+k).checked;
+let reroll=['range','low','high','max','n'].some(k=>pref[k]!==p[k]);
+pref=p;if(reroll)round=chooseCount();$('dlg').close();theme();save();switchMode(mode)}
 function budget(){modal('<h2>本月已记 '+spent()+' 元</h2><p>两彩种共用，仅记录金额。上限 0～50 元。</p><input id=amount type=number min=0 max=50 value="'+cap+'"><button class="wide primary" onclick="updateCap()">保存上限</button><button class=wide onclick="undo()">撤销最近一笔记账</button>')}
-function updateCap(){let n=$('amount').valueAsNumber;if(!Number.isInteger(n)||n<0||n>50)return alert('请输入 0 到 50 的整数');cap=n;save();$('dlg').close()}
-function undo(){if(entries().length&&confirm('撤销最近一笔金额？')){log=entries().slice(0,-1);save();budget()}}
+function updateCap(){let n=$('amount').valueAsNumber;if(!Number.isInteger(n)||n<0||n>50)return alert('请输入 0 到 50 的整数');cap=n;save();$('dlg').close();if(pref.range&&(!round||round*2>cap-spent())){round=chooseCount();if(!mode)switchMode(0)}}
+function undo(){if(entries().length&&confirm('撤销最近一笔金额？')){log=entries().slice(0,-1);save();if(!round){round=chooseCount();if(!mode)switchMode(0)}budget()}}
 function record(){if(busy||!rows.length)return;let cost=rows.length*2;if(spent()+cost>cap)return say('超过本月预算，仅供模拟');if(confirm('确认实际已支出 '+cost+' 元？仅记录金额。')){log=entries().concat({m:month(),cost});save();say('已记入 '+cost+' 元')}}
 theme();initWorker();change(d);
 addEventListener('pagehide',()=>{id++;w?.terminate();rows=[];sets=[{},{}];$('seed').value='';for(let k of ['dlg','cards','grid','show'])$(k).replaceChildren()});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')</script></body></html>
-
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})</script></body></html>

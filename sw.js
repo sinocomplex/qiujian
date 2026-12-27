@@ -1,3 +1,4 @@
-const cache='qiujian-2.0-'+self.registration.scope;
-self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./index.html','./app.webmanifest','./192.png','./512.png']))));
-self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method==='GET'&&u.href.startsWith(self.registration.scope))e.respondWith(caches.open(cache).then(c=>c.match(e.request.mode==='navigate'?'./index.html':e.request)).then(r=>r||fetch(e.request)))});
+const name='qiujian-2.1-'+self.registration.scope;
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(name);await c.addAll(['./index.html','./app.webmanifest','./192.png','./512.png'].map(p=>new Request(p,{cache:'reload'})));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await caches.delete('qiujian-2.0-'+self.registration.scope);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{let c=await caches.open(name);if(e.request.mode==='navigate'){try{let r=await fetch(e.request,{cache:'no-cache'});if(r.ok)return r}catch{}return await c.match('./index.html')||Response.error()}return await c.match(e.request)||fetch(e.request)})())});
